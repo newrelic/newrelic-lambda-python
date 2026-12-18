@@ -13,7 +13,6 @@
 # limitations under the License.
 
 import os
-from pathlib import Path
 
 import pytest
 
@@ -33,12 +32,14 @@ def initialize_agent():
     newrelic.agent.shutdown_agent()
 
 
-@pytest.fixture(scope="session")
-def readable_fifo():
-    fifo_path = Path("/tmp/newrelic-telemetry")
-    if fifo_path.exists():
-        fifo_path.unlink()
+@pytest.fixture
+def readable_fifo(tmp_path, monkeypatch):
+    # Monkeypatch in a temp path so parallel test runs don't share one FIFO.
+    import newrelic_lambda.agent_protocol  # noqa: PLC0415
+
+    fifo_path = tmp_path / "newrelic-telemetry"
     os.mkfifo(fifo_path)
+    monkeypatch.setattr(newrelic_lambda.agent_protocol, "NAMED_PIPE_PATH", fifo_path)
     # This will block if we don't pass these flags
     fifo = os.open(fifo_path, os.O_RDONLY | os.O_NONBLOCK)
     yield fifo

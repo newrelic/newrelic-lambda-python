@@ -13,10 +13,10 @@
 # limitations under the License.
 
 import os
-from pathlib import Path
 
 import newrelic.agent
 
+from newrelic_lambda import agent_protocol
 from newrelic_lambda.agent_protocol import ServerlessModeProtocol, ServerlessModeSession
 
 
@@ -29,7 +29,7 @@ class Context:
 
 
 def test_named_pipe_write(readable_fifo):
-    assert Path("/tmp/newrelic-telemetry").exists()
+    assert agent_protocol.NAMED_PIPE_PATH.exists()
 
     if ServerlessModeProtocol is not None:
         # New Relic Agent >=5.16
